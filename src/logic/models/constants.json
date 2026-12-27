@@ -1,0 +1,735 @@
+{
+ "generated_on": "2026-12-27",
+ "lab_folder": "C:\\valkryia_models",
+ "lab_commit": "8d00c2e",
+ "how_to_read": "Each constant is {value, source}. source names the lab file or code it comes from. ASSUMPTION marks a value the lab chose without a medical source.",
+ "profiles": {
+  "value": {
+   "regular": {
+    "feature_a_population": "marquette",
+    "feature_b_prior": "marquette",
+    "feature_g_pool": "other"
+   },
+   "pcos": {
+    "feature_a_population": "sim_pcos",
+    "feature_b_prior": "sim",
+    "feature_g_pool": "pcos"
+   },
+   "peri": {
+    "feature_a_population": "sim_peri",
+    "feature_b_prior": "sim",
+    "feature_g_pool": "other"
+   }
+  },
+  "source": "ASSUMPTION (app integration): her onboarding answer picks the population. Real Marquette data for everyone except PCOS and perimenopause answers, whose populations exist only in the simulation (data/SIMULATION_ASSUMPTIONS.md). REPORT.md Feature A weakness recommends a population like her."
+ },
+ "feature_a": {
+  "shrink_k": {
+   "value": 1,
+   "source": "results/a_bootstrap.csv and REPORT.md Feature A winner (k = 1 ties empirical-Bayes k, simpler)"
+  },
+  "median_from_cycles": {
+   "value": 3,
+   "source": "results/a_typical.csv and REPORT.md Feature A winner (median from 3 cycles)"
+  },
+  "range_pseudo_cycles": {
+   "value": 3,
+   "source": "src/vmlab/feature_a.py K_VAR (ASSUMPTION in the lab); results/a_spread.csv shrunk_sd"
+  },
+  "z80": {
+   "value": 1.2815515655,
+   "source": "scipy.stats.norm.ppf(0.9), src/vmlab/feature_b.py Z80"
+  },
+  "populations": {
+   "marquette": {
+    "mu": 29.6911902834,
+    "sigma2": 7.8950670647,
+    "source": "pop_params() on data/clean/marquette_cycles.csv (all 159 women)"
+   },
+   "sim_pcos": {
+    "mu": 55.3190341593,
+    "sigma2": 1054.910521676,
+    "source": "pop_params() on data/clean/sim_cycles.csv, PCOS-like group"
+   },
+   "sim_peri": {
+    "mu": 35.8309285627,
+    "sigma2": 252.4736325782,
+    "source": "pop_params() on data/clean/sim_cycles.csv, perimenopause-like group"
+   }
+  }
+ },
+ "feature_b": {
+  "variant": {
+   "value": "closed_robust",
+   "source": "results/closed_vs_pymc_summary.csv and closed_vs_pymc_bootstrap.csv (Step 1.3)"
+  },
+  "robust_iterations": {
+   "value": 30,
+   "source": "src/vmlab/closed_form.py posterior_robust iters"
+  },
+  "window_quantile": {
+   "value": 0.9,
+   "source": "80% window = 10th to 90th percentile, src/vmlab/closed_form.py Q80"
+  },
+  "priors": {
+   "marquette": {
+    "mu0": 29.347244501906484,
+    "kappa0": 0.5973594574418709,
+    "nu0": 3.293010384638041,
+    "s02": 2.844258363648971,
+    "df": 6.308893026868967,
+    "pymc_posterior_means": {
+     "mu0": 29.347244501906484,
+     "tau": 2.577921954127467,
+     "ms": 0.6893655099949793,
+     "ss": 0.45466249241860723,
+     "nu": 5.308893026868967
+    },
+    "max_rhat": 1.000918526655406,
+    "min_ess_bulk": 1593.2380189088306,
+    "source": "results/marquette_hier_pymc_summary_v2.csv (fold 'all') and data/clean/marquette_hier_hyp_v2.pkl, mapped by vmlab.closed_form.prior_from_draws"
+   },
+   "sim": {
+    "mu0": 33.0143867801691,
+    "kappa0": 0.1594364796701305,
+    "nu0": 1.4388028316760255,
+    "s02": 3.1678910735382075,
+    "df": 1.381310166244192,
+    "pymc_posterior_means": {
+     "mu0": 33.0143867801691,
+     "tau": 6.773579746448171,
+     "ms": 0.9949748719390799,
+     "ss": 0.8236961755426739,
+     "nu": 0.381310166244192
+    },
+    "max_rhat": 1.0034826970566213,
+    "min_ess_bulk": 751.2992784119629,
+    "source": "results/sim_hier_pymc_summary_v2.csv (fold 'all') and data/clean/sim_hier_hyp_v2.pkl, mapped by vmlab.closed_form.prior_from_draws"
+   }
+  },
+  "high_spread_sd": {
+   "value": 4.0,
+   "source": "results/marquette_cleaning_rules.json G1: irregular = SD of her cycles > 4 days (ASSUMPTION in the lab, no medical source)"
+  },
+  "variable_cycles_coverage": {
+   "value": {
+    "min": 0.6779,
+    "max": 0.7399,
+    "by_group": {
+     "marquette_irregular": 0.6779,
+     "sim_irregular": 0.7379,
+     "sim_pcos": 0.6994,
+     "sim_peri": 0.7399
+    }
+   },
+   "source": "results/closed_vs_pymc_summary.csv, closed_robust: Marquette irregular women and simulated irregular, PCOS-like and perimenopause-like users"
+  }
+ },
+ "feature_c": {
+  "luteal_mean": {
+   "value": 13.21,
+   "source": "src/vmlab/feature_c.py LUTEAL_MQ: Marquette mean luteal length 13.21 days"
+  },
+  "luteal_sd": {
+   "value": 2.8214358047,
+   "source": "src/vmlab/feature_c.py LUTEAL_MQ: hypot(Marquette between 1.98, within 2.01)"
+  },
+  "luteal_clip": {
+   "value": [
+    7,
+    18
+   ],
+   "source": "src/vmlab/feature_c.py bayes_probs clip"
+  },
+  "period_mean": {
+   "value": 5.35,
+   "source": "src/vmlab/feature_c.py PERIOD_MQ: Marquette mean period length"
+  },
+  "period_sd": {
+   "value": 1.2625371282,
+   "source": "src/vmlab/feature_c.py PERIOD_MQ: hypot(0.96, 0.82)"
+  },
+  "period_clip": {
+   "value": [
+    2,
+    10
+   ],
+   "source": "src/vmlab/feature_c.py bayes_probs clip"
+  },
+  "ovulatory_half_width": {
+   "value": 1,
+   "source": "src/vmlab/feature_c.py true_phase: ovulation +/- 1 day (ASSUMPTION in the lab)"
+  },
+  "grid_points": {
+   "value": 601,
+   "source": "src/vmlab/feature_c.py bayes_probs_exact n_grid"
+  },
+  "min_mass": {
+   "value": 0.025,
+   "source": "src/vmlab/feature_c.py bayes_probs_exact (bayes_probs: 50 of 2,000 draws)"
+  },
+  "min_sd": {
+   "value": 1.0,
+   "source": "src/vmlab/feature_c.py bayes_probs: sd floor"
+  },
+  "z80": {
+   "value": 1.2816,
+   "source": "src/vmlab/feature_c.py bayes_probs: window half-width / 1.2816"
+  }
+ },
+ "feature_d": {
+  "alpha": {
+   "value": 0.05,
+   "source": "src/vmlab/feature_d.py ALPHA (BH false discovery rate)"
+  },
+  "alternative": {
+   "value": "two-sided",
+   "source": "app request; results/d_app_family.csv compares it with the lab's one-sided test"
+  },
+  "cramp_window_days": {
+   "value": {
+    "first_period_days": 2,
+    "days_before_period": 2
+   },
+   "source": "src/vmlab/feature_d.py windows()"
+  },
+  "mood_window_days": {
+   "value": {
+    "days_before_period": 5
+   },
+   "source": "src/vmlab/feature_d.py windows()"
+  },
+  "min_cycles_cramps": {
+   "value": 3,
+   "source": "results/d_app_family.csv: fewest logged cycles with >= 80% detection (two-sided, 2-test family)"
+  },
+  "min_cycles_mood": {
+   "value": 6,
+   "source": "results/d_app_family.csv: fewest logged cycles with >= 80% detection (two-sided, 2-test family)"
+  }
+ },
+ "feature_e": {
+  "enabled": {
+   "value": false,
+   "source": "OFF: coefficients learned from simulated symptoms (data/SIMULATION_ASSUMPTIONS.md); REPORT.md Feature E"
+  },
+  "d_buckets": {
+   "value": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    11,
+    15,
+    22,
+    1000000000.0
+   ],
+   "source": "src/vmlab/feature_e.py D_BUCKETS"
+  },
+  "r_buckets": {
+   "value": [
+    -1000000000.0,
+    0,
+    1,
+    2,
+    3,
+    5,
+    7,
+    10,
+    1000000000.0
+   ],
+   "source": "src/vmlab/feature_e.py R_BUCKETS"
+  },
+  "own_rate_prior_days": {
+   "value": 2,
+   "source": "src/vmlab/feature_e.py run(): population prior worth 2 days"
+  },
+  "own_rate_clip": {
+   "value": [
+    0.01,
+    0.99
+   ],
+   "source": "src/vmlab/feature_e.py design()"
+  },
+  "length_shrink": {
+   "value": {
+    "mu": 37.1489872989,
+    "k": 2.648850348
+   },
+   "source": "pop_params() on all of data/clean/sim_cycles.csv (feature_e.build_rows)"
+  },
+  "models": {
+   "value": {
+    "cramps": {
+     "intercept": 1.672968928149813,
+     "coef": [
+      0.024695058771417238,
+      -2.5416923017507167,
+      -2.691131322937001,
+      -2.662513469452986,
+      -2.53690331036589,
+      -2.628891198180939,
+      -2.633011230457525,
+      -2.5985041879469066,
+      -2.5832023476447667,
+      -2.3573248710821213,
+      -0.031672285947246595,
+      0.49761759879276707,
+      0.6037200653000043,
+      0.6458661839031926,
+      0.491660365223036,
+      0.09167471365040358,
+      -0.2201640468440495,
+      -0.4115273812709649,
+      0.570526665350886
+     ],
+     "base_rate": 0.13186790276175517,
+     "rows": 143894
+    },
+    "low_mood": {
+     "intercept": -0.73498885604258,
+     "coef": [
+      -0.1254641007312636,
+      -0.03310697659051421,
+      -0.07904515940551057,
+      -0.09737500519376438,
+      -0.1744605222912498,
+      -0.06148570532042568,
+      -0.02077584826583285,
+      -0.06210913710291582,
+      0.0043166831625824804,
+      0.1418303226772505,
+      -0.37985107823471687,
+      0.03728690139046039,
+      0.14506995844186554,
+      0.12003408052427132,
+      0.12308080368937659,
+      0.02853691334571148,
+      -0.260371534416768,
+      -0.5461430181412802,
+      0.366774871455953
+     ],
+     "base_rate": 0.1458990645892115,
+     "rows": 143894
+    }
+   },
+   "source": "sklearn LogisticRegression(C=1) on all simulated users' logged days, scripts/stage7_export.py (same setup as src/vmlab/feature_e.py run(); scored in results/e_scores.csv)"
+  }
+ },
+ "feature_f": {
+  "z_threshold": {
+   "value": 3.0,
+   "source": "results/f_detector_sweep.csv zscore_twice 3.0 (REPORT.md Feature F winner)"
+  },
+  "consecutive": {
+   "value": 2,
+   "source": "results/f_detector_sweep.csv family zscore_twice"
+  },
+  "baseline_cycles": {
+   "value": 4,
+   "source": "src/vmlab/anomaly.py BASE"
+  },
+  "sd_floor": {
+   "value": 1.5,
+   "source": "src/vmlab/anomaly.py SD_FLOOR (ASSUMPTION in the lab)"
+  }
+ },
+ "feature_g": {
+  "max_days": {
+   "value": 200,
+   "source": "src/vmlab/feature_g.py MAX_R"
+  },
+  "pools": {
+   "value": {
+    "pcos": {
+     "min_length": 15,
+     "counts": [
+      3,
+      2,
+      1,
+      5,
+      3,
+      3,
+      4,
+      5,
+      6,
+      9,
+      7,
+      15,
+      7,
+      12,
+      11,
+      16,
+      22,
+      21,
+      28,
+      21,
+      24,
+      35,
+      36,
+      43,
+      32,
+      35,
+      51,
+      38,
+      40,
+      48,
+      46,
+      41,
+      46,
+      46,
+      34,
+      35,
+      41,
+      34,
+      27,
+      31,
+      24,
+      28,
+      24,
+      20,
+      23,
+      18,
+      17,
+      11,
+      14,
+      13,
+      16,
+      4,
+      9,
+      2,
+      4,
+      6,
+      6,
+      9,
+      3,
+      1,
+      3,
+      2,
+      1,
+      4,
+      4,
+      0,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      2,
+      3,
+      0,
+      1,
+      2,
+      4,
+      4,
+      3,
+      2,
+      1,
+      5,
+      2,
+      3,
+      1,
+      3,
+      3,
+      5,
+      0,
+      1,
+      2,
+      2,
+      0,
+      1,
+      0,
+      0,
+      2,
+      4,
+      2,
+      1,
+      2,
+      1,
+      0,
+      2,
+      2,
+      0,
+      4,
+      3,
+      0,
+      3,
+      0,
+      0,
+      4,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      2,
+      3,
+      0,
+      3,
+      0,
+      1,
+      2,
+      0,
+      2,
+      3,
+      1,
+      1,
+      3,
+      0,
+      5,
+      4,
+      1,
+      3,
+      2,
+      1,
+      0,
+      1,
+      3,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "cycles": 1390
+    },
+    "other": {
+     "min_length": 15,
+     "counts": [
+      13,
+      1,
+      6,
+      12,
+      29,
+      32,
+      49,
+      72,
+      106,
+      163,
+      241,
+      309,
+      387,
+      390,
+      402,
+      448,
+      449,
+      392,
+      309,
+      244,
+      212,
+      175,
+      119,
+      89,
+      57,
+      60,
+      40,
+      32,
+      22,
+      19,
+      18,
+      17,
+      16,
+      12,
+      9,
+      4,
+      6,
+      9,
+      5,
+      3,
+      1,
+      4,
+      1,
+      3,
+      1,
+      2,
+      4,
+      1,
+      0,
+      4,
+      4,
+      0,
+      1,
+      3,
+      0,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2,
+      0,
+      1,
+      0,
+      2,
+      1,
+      0,
+      1,
+      1,
+      3,
+      2,
+      2,
+      0,
+      2,
+      2,
+      2,
+      2,
+      3,
+      0,
+      2,
+      0,
+      0,
+      5,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      3,
+      2,
+      0,
+      1,
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      2,
+      3,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "cycles": 5074
+    }
+   },
+   "source": "cycle lengths of data/sim/truth_cycles.csv, PCOS-like vs everyone else, rounded and clipped to 15-200 (scripts/run_g.py pools; results/g_scores.csv)"
+  }
+ }
+}

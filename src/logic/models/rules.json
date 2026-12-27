@@ -1,0 +1,75 @@
+[
+ {
+  "rule_id": "placeholder_long_gap",
+  "version": 1,
+  "condition": {
+   ">": [
+    {
+     "var": "days_since_last_period"
+    },
+    90
+   ]
+  },
+  "urgency": "routine",
+  "message_template": "PLACEHOLDER - awaiting gynaecologist review. It has been {days_since_last_period} days since your last logged period.",
+  "suggested_tests": [
+   "PLACEHOLDER: to be chosen by the reviewing gynaecologist"
+  ],
+  "specialist": "Gynaecologist",
+  "medical_source": "Threshold copied from the 2023 International PCOS Guideline definition of an irregular cycle (> 90 days for any one cycle; Teede et al., Hum Reprod 2023;38:1655, Rec. 1.1.1). It is a definition, not an approved flag threshold.",
+  "approval_status": "pending",
+  "placeholder": true
+ },
+ {
+  "rule_id": "placeholder_short_cycles",
+  "version": 1,
+  "condition": {
+   "and": [
+    {
+     ">=": [
+      {
+       "var": "cycles_logged"
+      },
+      3
+     ]
+    },
+    {
+     "<": [
+      {
+       "var": "median_cycle_length"
+      },
+      21
+     ]
+    }
+   ]
+  },
+  "urgency": "routine",
+  "message_template": "PLACEHOLDER - awaiting gynaecologist review. Your typical cycle is {median_cycle_length} days.",
+  "suggested_tests": [
+   "PLACEHOLDER: to be chosen by the reviewing gynaecologist"
+  ],
+  "specialist": "Gynaecologist",
+  "medical_source": "21-day value copied from the 2023 International PCOS Guideline definition of irregular cycles (< 21 days). Not an approved flag threshold.",
+  "approval_status": "pending",
+  "placeholder": true
+ },
+ {
+  "rule_id": "placeholder_cycle_change",
+  "version": 1,
+  "condition": {
+   "==": [
+    {
+     "var": "change_detector_alarm"
+    },
+    true
+   ]
+  },
+  "urgency": "info",
+  "message_template": "PLACEHOLDER - awaiting gynaecologist review. Your recent cycles look different from your earlier ones.",
+  "suggested_tests": [],
+  "specialist": "Gynaecologist",
+  "medical_source": "None. Research placeholder fed by the anomaly detectors in vmlab.anomaly; no clinical threshold.",
+  "approval_status": "pending",
+  "placeholder": true
+ }
+]
