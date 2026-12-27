@@ -1,4 +1,5 @@
-// Android build settings, applied every time android/ is generated:
+// Android build settings, applied every time android/ is generated.
+// Options (app.config.ts): { ndkVersion?, architectures, gradleHeap }. Leave out ndkVersion to use Expo's NDK.
 // - one NDK for every module (the one already installed)
 // - only the phone's processor type (arm64-v8a)
 // - limited memory for a Windows PC with 8 GB of RAM: one Gradle task at a time, Kotlin inside Gradle,
@@ -20,8 +21,7 @@ const MARKER = '// valkryia: native build limits';
 
 function rootGradleBlock(ndkVersion) {
   return `${MARKER}
-ext.ndkVersion = "${ndkVersion}"
-
+${ndkVersion ? `ext.ndkVersion = "${ndkVersion}"\n` : ''}
 // One compile and one link at a time inside each native module, so ninja never starts
 // several clang processes at once. finalizeDsl runs after each module's own build.gradle,
 // so these arguments are added last and cannot be overwritten by the module.
@@ -43,8 +43,9 @@ subprojects { sp ->
 `;
 }
 
-module.exports = function withValkryiaAndroidBuild(config, opts) {
-  const { ndkVersion, architectures, gradleHeap } = opts;
+module.exports = function withValkryiaAndroidBuild(config, opts = {}) {
+  // No ndkVersion (EAS cloud builds): keep Expo's own NDK.
+  const { ndkVersion, architectures = 'arm64-v8a', gradleHeap = '2048m' } = opts;
 
   config = withGradleProperties(config, (c) => {
     const p = c.modResults;
